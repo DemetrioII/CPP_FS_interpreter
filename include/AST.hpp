@@ -50,6 +50,37 @@ struct Value {
                             std::shared_ptr<Environment> env) {
     return Value{.val = Closure{.param = param, .body = body, .env = env}};
   }
+
+  static Value make_tuple(std::vector<Value> &&tuple) {
+    return {.tuple_val = std::move(tuple)};
+  }
+
+  int as_int() { return *std::get_if<int>(&val); }
+
+  bool as_bool() { return *std::get_if<bool>(&val); }
+
+  Closure as_closure() { return *std::get_if<Closure>(&val); }
+
+  bool is_int() {
+    if (auto *v = std::get_if<int>(&val)) {
+      return true;
+    }
+    return false;
+  }
+
+  bool is_bool() {
+    if (auto *v = std::get_if<int>(&val)) {
+      return true;
+    }
+    return false;
+  }
+
+  bool is_closure() {
+    if (auto *v = std::get_if<Closure>(&val)) {
+      return true;
+    }
+    return false;
+  }
 };
 
 struct Binary {
@@ -60,8 +91,11 @@ struct Binary {
 
 struct Environment {
   std::map<std::string, Value> env;
+  Environment *parent;
 
   Value lookup(const std::string &s) { return env[s]; }
+
+  void bind(const std::string &s, Value &arg_val) { env[s] = arg_val; }
 };
 
 struct If {
