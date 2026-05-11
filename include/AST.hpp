@@ -14,12 +14,18 @@ struct Tuple;
 
 struct Int {
   int value;
+
+  Int(int i) : value(i) {}
 };
 struct Bool {
   bool value;
+
+  Bool(bool b) : value(b) {}
 };
 struct Var {
   std::string name;
+
+  Var(const std::string &s) : name(s) {}
 };
 
 using Expr =
@@ -87,6 +93,17 @@ struct Binary {
   enum Op { Add, Sub, Mul, Div, Eq, Lt, Gt, And, Or } op;
   Expr left;
   Expr right;
+
+  Binary(char o, Expr &l, Expr &r) : left(l), right(r) {
+    switch (o) {
+    case '+':
+      op = Add;
+      break;
+
+    default:
+      return;
+    }
+  }
 };
 
 struct Environment {
